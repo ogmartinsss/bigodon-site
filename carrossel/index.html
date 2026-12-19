@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gerador de carrossel · Bigodón</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Yellowtail&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<style>
+  :root{
+    --preto:#0B0B0B; --grafite:#141414; --card:#1A1A1A; --campo:#0F0F0F; --linha:#2A2A2A;
+    --ouro:#DCC07E; --ouro-claro:#F3DFA4; --texto:#F5F1E8; --suave:#B9B2A3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Montserrat,system-ui,sans-serif;background:var(--preto);color:var(--texto);-webkit-font-smoothing:antialiased;min-height:100vh}
+  button,input,select,textarea{font-family:inherit}
+  a{color:inherit}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--linha);background:rgba(11,11,11,.95);position:sticky;top:0;z-index:20}
+  .marca{display:flex;align-items:center;gap:14px}
+  .marca img{height:40px;width:auto}
+  .marca h1{font-size:16px;font-weight:800;letter-spacing:.01em}
+  .marca h1 span{display:block;font-size:12px;font-weight:600;color:var(--suave)}
+  .topo-acoes{display:flex;gap:10px;align-items:center}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;font-weight:800;font-size:14px;padding:12px 18px;cursor:pointer;transition:transform .12s,background .15s,opacity .15s;white-space:nowrap}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn-ouro{background:linear-gradient(180deg,var(--ouro-claro),var(--ouro));color:var(--preto)}
+  .btn-linha{background:transparent;color:var(--ouro);border:1.5px solid rgba(220,192,126,.6)}
+  .btn-linha:hover{background:rgba(220,192,126,.08)}
+  .btn-fantasma{background:var(--card);color:var(--texto);border:1px solid var(--linha)}
+  .btn-fantasma:hover{border-color:rgba(220,192,126,.5)}
+  .btn-sm{padding:8px 12px;font-size:13px}
+  .btn svg{width:18px;height:18px;flex:none}
+
+  .app{display:grid;grid-template-columns:200px minmax(0,1fr) 400px;gap:24px;padding:24px;max-width:1500px;margin:0 auto}
+
+  /* tira de slides */
+  .tira{display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 120px);overflow-y:auto;padding:4px}
+  .mini{position:relative;border-radius:12px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:var(--card);flex:none;transition:border-color .15s}
+  .mini canvas{display:block;width:100%;height:auto;aspect-ratio:4/5}
+  .mini.ativo{border-color:var(--ouro)}
+  .mini .num{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.7);color:var(--ouro);font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px}
+  .mini .tipo{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.7);color:var(--texto);font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+  .novo{border:1.5px dashed rgba(220,192,126,.45);border-radius:12px;padding:12px;display:grid;gap:8px;flex:none}
+  .novo p{font-size:12px;font-weight:700;color:var(--suave);text-align:center}
+  .novo button{width:100%}
+
+  /* palco */
+  .palco{display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+  .moldura{width:100%;max-width:min(560px,calc((100vh - 220px) * .8));aspect-ratio:4/5;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);border:1px solid var(--linha);background:var(--card)}
+  .moldura canvas{display:block;width:100%;height:100%}
+  .nav{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:700;color:var(--suave)}
+  .nav button{width:42px;height:42px;padding:0;border-radius:50%}
+  .dica{font-size:13px;color:var(--suave);text-align:center;max-width:520px}
+  .dica b{color:var(--ouro)}
+
+  /* painel */
+  .painel{display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 120px);overflow-y:auto;padding-right:4px}
+  .bloco{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:18px;display:grid;gap:14px}
+  .bloco h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ouro);font-weight:800;display:flex;justify-content:space-between;align-items:center}
+  .linha-acoes{display:flex;flex-wrap:wrap;gap:8px}
+  label{display:grid;gap:6px;font-size:13px;font-weight:700}
+  label small{font-weight:500;color:var(--suave)}
+  input[type=text],input[type=tel],select,textarea{width:100%;background:var(--campo);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:11px 12px;font-size:15px;outline:none;color-scheme:dark}
+  input:focus,select:focus,textarea:focus{border-color:var(--ouro)}
+  textarea{resize:vertical;min-height:84px;line-height:1.4}
+  input[type=range]{width:100%;accent-color:var(--ouro)}
+  .check{display:flex;align-items:center;gap:10px;font-weight:600}
+  .check input{width:18px;height:18px;accent-color:var(--ouro)}
+  .galeria{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .galeria button{border:2px solid transparent;border-radius:8px;overflow:hidden;padding:0;cursor:pointer;aspect-ratio:1;background:#000}
+  .galeria button img{width:100%;height:100%;object-fit:cover;display:block}
+  .galeria button.sel{border-color:var(--ouro)}
+  .ajustes{display:grid;gap:10px}
+  .oculto{display:none !important}
+  details.bloco summary{cursor:pointer;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ouro);font-weight:800;list-style:none}
+  details.bloco summary::-webkit-details-marker{display:none}
+  details.bloco summary::after{content:" +";}
+  details[open].bloco summary::after{content:" −";}
+  .exportar{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(11,11,11,0),var(--preto) 30%);padding-top:14px;display:grid;gap:8px}
+  .exportar .btn{width:100%;padding:15px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ouro);color:var(--preto);font-weight:800;font-size:14px;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  #verificacao{display:none;padding:16px;gap:10px;flex-wrap:wrap;background:#222}
+  #verificacao img{width:180px;border:1px solid #555}
+
+  @media (max-width:1100px){
+    .app{grid-template-columns:170px minmax(0,1fr) 340px;gap:18px;padding:18px}
+  }
+  @media (max-width:860px){
+    header{padding:12px 16px}
+    .marca img{height:32px}
+    .topo-acoes .btn span{display:none}
+    .app{grid-template-columns:1fr;padding:14px;gap:16px}
+    .palco{order:1}
+    .tira{order:2;flex-direction:row;align-items:flex-start;overflow-x:auto;overflow-y:hidden;max-height:none;padding-bottom:8px}
+    .mini{width:96px}
+    .novo{width:150px}
+    .painel{order:3;max-height:none;overflow:visible}
+    .moldura{max-width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <img src="../img/logo-dourada.png" alt="Bigodón">
+    <h1>Gerador de carrossel<span>Instagram · 1080 × 1350</span></h1>
+  </div>
+  <div class="topo-acoes">
+    <button class="btn btn-fantasma btn-sm" id="btn-exemplo" title="Apaga o carrossel atual e carrega o exemplo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Recomeçar</span>
+    </button>
+  </div>
+</header>
+
+<div id="verificacao"></div>
+
+<div class="app">
+  <aside class="tira" id="tira" aria-label="Slides do carrossel"></aside>
+
+  <main class="palco">
+    <div class="moldura"><canvas id="tela" width="1080" height="1350" aria-label="Prévia do slide"></canvas></div>
+    <div class="nav">
+      <button class="btn btn-fantasma" id="ant" aria-label="Slide anterior">‹</button>
+      <span id="contador-nav">Slide 1 de 1</span>
+      <button class="btn btn-fantasma" id="prox" aria-label="Próximo slide">›</button>
+    </div>
+    <p class="dica">Dica: escreva uma palavra entre asteriscos, tipo <b>*torresmo*</b>, para ela sair <b>dourada</b>.</p>
+  </main>
+
+  <section class="painel" aria-label="Edição">
+    <div class="bloco" id="editor">
+      <h2><span id="titulo-editor">Slide 1</span>
+        <span class="linha-acoes">
+          <button class="btn btn-fantasma btn-sm" id="subir" title="Mover para a esquerda">↑</button>
+          <button class="btn btn-fantasma btn-sm" id="descer" title="Mover para a direita">↓</button>
+          <button class="btn btn-fantasma btn-sm" id="duplicar" title="Duplicar slide">⧉</button>
+          <button class="btn btn-fantasma btn-sm" id="apagar" title="Apagar slide">✕</button>
+        </span>
+      </h2>
+      <label>Modelo
+        <select id="f-tipo">
+          <option value="capa">Capa (foto + título grande)</option>
+          <option value="texto">Texto (dica ou informação)</option>
+          <option value="foto">Foto com legenda</option>
+          <option value="final">Final (pedido de orçamento)</option>
+        </select>
+      </label>
+      <label data-campo="kicker">Chamada pequena <small>(aparece em letra cursiva, acima do título)</small>
+        <input type="text" id="f-kicker" maxlength="40">
+      </label>
+      <label data-campo="titulo">Título
+        <textarea id="f-titulo" rows="2" maxlength="120"></textarea>
+      </label>
+      <label data-campo="texto">Texto
+        <textarea id="f-texto" rows="4" maxlength="320"></textarea>
+      </label>
+    </div>
+
+    <div class="bloco" id="bloco-foto">
+      <h2><span id="titulo-foto">Foto</span></h2>
+      <div class="linha-acoes">
+        <label class="btn btn-ouro btn-sm" style="display:inline-flex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          Enviar foto
+          <input type="file" id="f-upload" accept="image/*" hidden>
+        </label>
+        <button class="btn btn-fantasma btn-sm" id="sem-foto">Remover foto</button>
+      </div>
+      <p style="font-size:12px;color:var(--suave);font-weight:600">Ou escolha uma foto do Bigodón:</p>
+      <div class="galeria" id="galeria"></div>
+      <div class="ajustes" id="ajustes">
+        <label>Zoom <input type="range" id="f-zoom" min="100" max="250" value="100"></label>
+        <label>Posição na horizontal <input type="range" id="f-px" min="0" max="100" value="50"></label>
+        <label>Posição na vertical <input type="range" id="f-py" min="0" max="100" value="50"></label>
+      </div>
+    </div>
+
+    <details class="bloco">
+      <summary>Legenda do post</summary>
+      <textarea id="f-legenda" rows="7"></textarea>
+      <button class="btn btn-linha btn-sm" id="copiar-legenda">Copiar legenda</button>
+    </details>
+
+    <details class="bloco">
+      <summary>Dados da marca</summary>
+      <label>Instagram <input type="text" id="c-insta"></label>
+      <label>WhatsApp <input type="tel" id="c-whats"></label>
+      <label>Onde atende <small>(aparece no slide final)</small> <input type="text" id="c-regiao"></label>
+      <label class="check"><input type="checkbox" id="c-contador"> Mostrar número do slide (1/5)</label>
+    </details>
+
+    <div class="exportar">
+      <button class="btn btn-ouro" id="btn-baixar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v12m0 0-5-5m5 5 5-5"/><path d="M4 20h16"/></svg>
+        Baixar carrossel
+      </button>
+      <button class="btn btn-linha oculto" id="btn-compartilhar">Salvar no celular / mandar pro Instagram</button>
+      <button class="btn btn-fantasma btn-sm" id="btn-baixar-um">Baixar só este slide</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const W = 1080, H = 1350;
+  const COR = { preto:"#0B0B0B", ouro:"#DCC07E", ouroVivo:"#EBCB80", ouroClaro:"#F3DFA4", texto:"#F5F1E8", suave:"#CFC7B6" };
+  const LOGO = "../img/logo-dourada.png", BIGODE = "../img/bigode.png";
+  const FOTOS = [
+    "torresmo-close","torresmo-barriga","torresmo-fritando","porcao","camarao",
+    "demo-fogo-de-chao","demo-picanha","buffet","finger-food","demo-caldo",
+    "demo-drinks","lucas-retrato","lucas-hero","lucas-festival","demo-brasa"
+  ].map(n => "../img/fotos/" + n + ".jpg");
+  const NOME_TIPO = { capa:"Capa", texto:"Texto", foto:"Foto", final:"Final" };
+  const ZAP = "M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zm8.4-18.2C18.1 1.3 15.2 0 12 0 5.5 0 .2 5.3.2 11.8c0 2.1.5 4.1 1.6 5.9L.1 24l6.4-1.7c1.7.9 3.7 1.4 5.6 1.4 6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.5-8.3z";
+  const CHAVE = "bigodon-carrossel-v1";
+
+  // ---------- estado ----------
+  const novoSlide = (tipo, extra = {}) => Object.assign({ tipo, kicker:"", titulo:"", texto:"", foto:"", zoom:100, px:50, py:50 }, extra);
+
+  function exemplo() {
+    return {
+      atual: 0,
+      config: { insta:"@bigodonjf", whats:"(32) 99907-5963", regiao:"todo Minas Gerais e Rio de Janeiro", contador:true },
+      legenda: "Torresmo na festa sem erro 🔥\n\nSalva esse post pra sua próxima confraternização, aniversário ou resenha.\n\nQuer o Bigodón na sua festa? Peça seu orçamento pelo WhatsApp (32) 99907-5963 📲\n\n#torresmo #bigodon #buffet #festa #juizdefora #churrasco",
+      slides: [
+        novoSlide("capa", { kicker:"dica do Bigodón", titulo:"Como servir *torresmo* na sua festa sem erro", foto:FOTOS[0], py:45 }),
+        novoSlide("texto", { kicker:"passo 1", titulo:"Calcule a *quantidade* certa", texto:"Conte quantos convidados vêm e se o torresmo vai ser petisco ou a estrela da festa. Com isso, a gente calcula a quantidade certa pra não faltar nem sobrar." }),
+        novoSlide("foto", { kicker:"passo 2", titulo:"Sirva *quentinho*", texto:"Torresmo bom é torresmo crocante. Por isso ele sai da fritadeira direto pra caixinha.", foto:FOTOS[2], py:40 }),
+        novoSlide("foto", { kicker:"passo 3", titulo:"Capricha nos *acompanhamentos*", texto:"Mandioca, linguiça e limão transformam a porção num petisco completo.", foto:FOTOS[3], py:35 }),
+        novoSlide("final", { titulo:"Bora fazer essa *festa*?", texto:"Peça seu orçamento pelo WhatsApp" })
+      ]
+    };
+  }
+
+  let estado;
+  try { estado = JSON.parse(localStorage.getItem(CHAVE)) || exemplo(); } catch (_) { estado = exemplo(); }
+  if (!estado.slides || !estado.slides.length) estado = exemplo();
+  estado.atual = Math.min(estado.atual || 0, estado.slides.length - 1);
+
+  let tSalvar;
+  function salvar() {
+    clearTimeout(tSalvar);
+    tSalvar = setTimeout(() => {
+      try { localStorage.setItem(CHAVE, JSON.stringify(estado)); }
+      catch (_) {
+        // fotos enviadas pelo aparelho podem estourar o limite do navegador: salva sem elas
+        try {
+          const leve = JSON.parse(JSON.stringify(estado));
+          leve.slides.forEach(s => { if (s.foto && s.foto.startsWith("data:")) s.foto = ""; });
+          localStorage.setItem(CHAVE, JSON.stringify(leve));
+        } catch (_) {}
+      }
+    }, 400);
+  }
+
+  // ---------- imagens ----------
+  const cache = new Map();
+  function carregar(src) {
+    if (!src) return Promise.resolve(null);
+    if (!cache.has(src)) cache.set(src, new Promise(res => {
+      const i = new Image();
+      i.onload = () => res(i); i.onerror = () => res(null);
+      i.src = src;
+    }));
+    return cache.get(src);
+  }
+
+  // ---------- texto rico (*dourado*) ----------
+  const fonte = (peso, tam, fam = "Montserrat") => `${peso} ${tam}px ${fam}, sans-serif`;
+
+  function tokens(txt) {
+    const out = [];
+    (txt || "").split("\n").forEach((linha, li) => {
+      if (li > 0) out.push({ br:true });
+      let ouro = false;
+      linha.split(/(\*)/).forEach(parte => {
+        if (parte === "*") { ouro = !ouro; return; }
+        parte.split(/(\s+)/).forEach(p => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) out.push({ sp:true }); else out.push({ t:p, ouro });
+        });
+      });
+    });
+    return out;
+  }
+
+  function quebrar(ctx, toks, tam, peso, maxW) {
+    ctx.font = fonte(peso, tam);
+    const esp = ctx.measureText(" ").width;
+    const linhas = []; let cur = [], w = 0, temEsp = false;
+    const fecha = () => { linhas.push({ toks:cur, w }); cur = []; w = 0; temEsp = false; };
+    for (const tk of toks) {
+      if (tk.br) { fecha(); continue; }
+      if (tk.sp) { if (cur.length) temEsp = true; continue; }
+      const tw = ctx.measureText(tk.t).width;
+      const add = cur.length && temEsp ? esp : 0;
+      if (cur.length && w + add + tw > maxW) { fecha(); cur.push({ ...tk, w:tw, x:0 }); w = tw; }
+      else { cur.push({ ...tk, w:tw, x:w + add }); w += add + tw; }
+      temEsp = false;
+    }
+    if (cur.length || !linhas.length) fecha();
+    return linhas;
+  }
+
+  function ajustar(ctx, txt, o) {
+    const toks = tokens(txt);
+    let r;
+    for (let tam = o.max; tam >= o.min; tam -= 2) {
+      const linhas = quebrar(ctx, toks, tam, o.peso, o.maxW);
+      r = { tam, linhas, h: linhas.length * tam * o.lh, lh:o.lh, peso:o.peso };
+      if (r.h <= o.maxH && linhas.every(l => l.w <= o.maxW)) return r;
+    }
+    return r;
+  }
+
+  function escrever(ctx, r, x, y, o) {
+    if (!r || !r.linhas) return y;
+    ctx.font = fonte(r.peso, r.tam);
+    ctx.textBaseline = "alphabetic";
+    r.linhas.forEach((l, i) => {
+      const base = y + r.tam * 0.86 + i * r.tam * r.lh;
+      const x0 = o.centro ? x + (o.maxW - l.w) / 2 : x;
+      l.toks.forEach(tk => { ctx.fillStyle = tk.ouro ? (o.corOuro || COR.ouroVivo) : o.cor; ctx.fillText(tk.t, x0 + tk.x, base); });
+    });
+    return y + r.h;
+  }
+
+  // ---------- desenho ----------
+  function cobrir(ctx, img, x, y, w, h, s) {
+    const esc = Math.max(w / img.width, h / img.height) * ((s.zoom || 100) / 100);
+    const dw = img.width * esc, dh = img.height * esc;
+    const dx = x + (w - dw) * ((s.px ?? 50) / 100), dy = y + (h - dh) * ((s.py ?? 50) / 100);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.drawImage(img, dx, dy, dw, dh); ctx.restore();
+  }
+
+  function retArred(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function degradeV(ctx, y0, y1, a0, a1, rgb = "11,11,11") {
+    const g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, `rgba(${rgb},${a0})`); g.addColorStop(1, `rgba(${rgb},${a1})`);
+    ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0));
+  }
+
+  function brilho(ctx, x, y, r, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(220,192,126,${a})`); g.addColorStop(1, "rgba(220,192,126,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  function fundoSemFoto(ctx) {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#2B2216"); g.addColorStop(1, "#0B0B0B");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    brilho(ctx, W * 0.7, H * 0.35, 700, 0.28);
+  }
+
+  function logo(ctx, img, x, y, w) {
+    if (!img) return 0;
+    const h = w * img.height / img.width;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 24;
+    ctx.drawImage(img, x, y, w, h); ctx.restore();
+    return h;
+  }
+
+  function numero(ctx, i, total) {
+    if (!estado.config.contador || total < 2) return;
+    const txt = `${i + 1}/${total}`;
+    ctx.font = fonte(800, 30);
+    const w = ctx.measureText(txt).width + 40, x = W - 64 - w, y = 62;
+    retArred(ctx, x, y, w, 56, 28); ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fill();
+    ctx.strokeStyle = "rgba(220,192,126,.55)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = COR.texto; ctx.textBaseline = "middle"; ctx.fillText(txt, x + 20, y + 29);
+    ctx.textBaseline = "alphabetic";
+  }
+
+  function rodape(ctx, imgs, y) {
+    ctx.fillStyle = "rgba(220,192,126,.55)"; ctx.fillRect(72, y, W - 144, 2);
+    ctx.font = fonte(800, 30); ctx.fillStyle = COR.ouro; ctx.textBaseline = "middle";
+    ctx.fillText(estado.config.insta || "", 72, y + 62);
+    ctx.textBaseline = "alphabetic";
+    if (imgs.logo) { const w = 170, h = w * imgs.logo.height / imgs.logo.width; ctx.drawImage(imgs.logo, W - 72 - w, y + 62 - h / 2, w, h); }
+  }
+
+  function kicker(ctx, txt, x, base, tam, centro) {
+    if (!txt) return;
+    ctx.font = fonte(400, tam, "Yellowtail"); ctx.fillStyle = COR.ouro;
+    const w = ctx.measureText(txt).width;
+    ctx.fillText(txt, centro ? (W - w) / 2 : x, base);
+  }
+
+  const DESENHO = {
+    capa(ctx, s, imgs, i, total) {
+      if (imgs.foto) cobrir(ctx, imgs.foto, 0, 0, W, H, s); else fundoSemFoto(ctx);
+      degradeV(ctx, 0, 380, 0.62, 0);
+      degradeV(ctx, 430, H, 0, 0.95);
+      logo(ctx, imgs.logo, 66, 58, 250);
+      numero(ctx, i, total);
+      const r = ajustar(ctx, s.titulo, { maxW:940, maxH:430, max:118, min:58, peso:900, lh:1.03 });
+      const y = 1190 - r.h;
+      kicker(ctx, s.kicker, 72, y - 22, 70);
+      escrever(ctx, r, 72, y, { maxW:940, cor:COR.texto });
+      ctx.font = fonte(700, 28); ctx.fillStyle = "rgba(245,241,232,.7)"; ctx.textBaseline = "middle";
+      ctx.fillText(estado.config.insta || "", 72, 1268);
+      if (total > 1) {
+        const t = "arrasta pro lado  →"; ctx.fillStyle = COR.ouro; ctx.font = fonte(800, 28);
+        ctx.fillText(t, W - 72 - ctx.measureText(t).width, 1268);
+      }
+      ctx.textBaseline = "alphabetic";
+    },
+
+    texto(ctx, s, imgs, i, total) {
+      ctx.fillStyle = COR.preto; ctx.fillRect(0, 0, W, H);
+      brilho(ctx, W * 0.88, 80, 760, 0.2);
+      brilho(ctx, 0, H, 600, 0.06);
+      if (imgs.bigode) { const w = 150; ctx.drawImage(imgs.bigode, 72, 96, w, w * imgs.bigode.height / imgs.bigode.width); }
+      numero(ctx, i, total);
+      let y = 270;
+      if (s.kicker) { kicker(ctx, s.kicker, 72, 330, 66); y = 372; }
+      const rt = ajustar(ctx, s.titulo, { maxW:936, maxH:400, max:102, min:56, peso:900, lh:1.06 });
+      y = escrever(ctx, rt, 72, y, { maxW:936, cor:COR.texto }) + 46;
+      const rb = ajustar(ctx, s.texto, { maxW:936, maxH:Math.max(120, 1160 - y), max:50, min:28, peso:500, lh:1.42 });
+      escrever(ctx, rb, 72, y, { maxW:936, cor:COR.suave, corOuro:COR.ouroVivo });
+      rodape(ctx, imgs, 1206);
+    },
+
+    foto(ctx, s, imgs, i, total) {
+      const fh = 830;
+      ctx.fillStyle = COR.preto; ctx.fillRect(0, 0, W, H);
+      if (imgs.foto) cobrir(ctx, imgs.foto, 0, 0, W, fh, s);
+      else { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, fh); ctx.clip(); fundoSemFoto(ctx); ctx.restore(); }
+      degradeV(ctx, 0, 260, 0.58, 0);
+      degradeV(ctx, fh - 300, fh, 0, 1);
+      logo(ctx, imgs.logo, 66, 58, 210);
+      numero(ctx, i, total);
+      let y = fh - 34;
+      if (s.kicker) { kicker(ctx, s.kicker, 72, fh + 12, 60); y = fh + 40; }
+      const rt = ajustar(ctx, s.titulo, { maxW:936, maxH:220, max:86, min:46, peso:900, lh:1.06 });
+      y = escrever(ctx, rt, 72, y, { maxW:936, cor:COR.texto }) + 22;
+      const rb = ajustar(ctx, s.texto, { maxW:936, maxH:Math.max(60, 1186 - y), max:40, min:26, peso:500, lh:1.4 });
+      if (s.texto) escrever(ctx, rb, 72, y, { maxW:936, cor:COR.suave, corOuro:COR.ouroVivo });
+      rodape(ctx, imgs, 1220);
+    },
+
+    final(ctx, s, imgs, i, total) {
+      ctx.fillStyle = COR.preto; ctx.fillRect(0, 0, W, H);
+      if (imgs.foto) { ctx.save(); ctx.globalAlpha = 0.28; cobrir(ctx, imgs.foto, 0, 0, W, H, s); ctx.restore(); degradeV(ctx, 0, H, 0.35, 0.85); }
+      brilho(ctx, W / 2, 520, 680, 0.24);
+      numero(ctx, i, total);
+      let y = 170;
+      if (imgs.logo) { const w = 600, h = w * imgs.logo.height / imgs.logo.width; logo(ctx, imgs.logo, (W - w) / 2, y, w); y += h + 80; }
+      const rt = ajustar(ctx, s.titulo, { maxW:900, maxH:250, max:92, min:52, peso:900, lh:1.06 });
+      y = escrever(ctx, rt, 90, y, { maxW:900, cor:COR.texto, centro:true }) + 26;
+      const rb = ajustar(ctx, s.texto, { maxW:880, maxH:130, max:46, min:28, peso:500, lh:1.35 });
+      if (s.texto) y = escrever(ctx, rb, 100, y, { maxW:880, cor:COR.suave, centro:true });
+      // botão do WhatsApp
+      const bw = 800, bh = 124, bx = (W - bw) / 2, by = Math.max(y + 64, 930);
+      const g = ctx.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, COR.ouroClaro); g.addColorStop(1, COR.ouro);
+      ctx.save(); ctx.shadowColor = "rgba(220,192,126,.35)"; ctx.shadowBlur = 40;
+      retArred(ctx, bx, by, bw, bh, bh / 2); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+      const num = estado.config.whats || "";
+      ctx.font = fonte(800, 52); const nw = ctx.measureText(num).width, ic = 58, gap = 22;
+      const gx = (W - (ic + gap + nw)) / 2;
+      ctx.save(); ctx.translate(gx, by + (bh - ic) / 2); ctx.scale(ic / 24, ic / 24); ctx.fillStyle = COR.preto; ctx.fill(new Path2D(ZAP)); ctx.restore();
+      ctx.fillStyle = COR.preto; ctx.textBaseline = "middle"; ctx.fillText(num, gx + ic + gap, by + bh / 2 + 2);
+      // rodapé centralizado
+      ctx.font = fonte(800, 36); ctx.fillStyle = COR.ouro;
+      const ins = estado.config.insta || ""; ctx.fillText(ins, (W - ctx.measureText(ins).width) / 2, by + bh + 90);
+      if (estado.config.regiao) {
+        const reg = "Atendemos " + estado.config.regiao;
+        ctx.font = fonte(600, 30); ctx.fillStyle = COR.suave;
+        ctx.fillText(reg, (W - ctx.measureText(reg).width) / 2, by + bh + 146);
+      }
+      ctx.textBaseline = "alphabetic";
+    }
+  };
+
+  async function desenhar(s, i, total, canvas) {
+    const [foto, logoImg, bigode] = await Promise.all([carregar(s.foto), carregar(LOGO), carregar(BIGODE)]);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, W, H);
+    (DESENHO[s.tipo] || DESENHO.texto)(ctx, s, { foto, logo:logoImg, bigode }, i, total);
+  }
+
+  // ---------- interface ----------
+  const $ = id => document.getElementById(id);
+  const tela = $("tela"), tira = $("tira");
+  const atual = () => estado.slides[estado.atual];
+
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600);
+  }
+
+  function montarTira() {
+    tira.innerHTML = "";
+    estado.slides.forEach((s, i) => {
+      const d = document.createElement("div");
+      d.className = "mini" + (i === estado.atual ? " ativo" : "");
+      d.innerHTML = `<canvas width="216" height="270"></canvas><span class="num">${i + 1}</span>`;
+      d.title = `Slide ${i + 1} · ${NOME_TIPO[s.tipo]}`;
+      d.onclick = () => { estado.atual = i; trocarSlide(); };
+      tira.appendChild(d);
+    });
+    const novo = document.createElement("div");
+    novo.className = "novo";
+    novo.innerHTML = `<p>+ Novo slide</p>` + Object.entries({ capa:"Capa", texto:"Texto", foto:"Foto + legenda", final:"Final" })
+      .map(([k, v]) => `<button class="btn btn-fantasma btn-sm" data-novo="${k}">${v}</button>`).join("");
+    novo.querySelectorAll("button").forEach(b => b.onclick = () => adicionar(b.dataset.novo));
+    tira.appendChild(novo);
+  }
+
+  let geracao = 0, tRender;
+  function agendar() { clearTimeout(tRender); tRender = setTimeout(renderizar, 50); }
+  async function renderizar() {
+    const g = ++geracao, total = estado.slides.length;
+    await desenhar(atual(), estado.atual, total, tela);
+    const minis = tira.querySelectorAll(".mini canvas");
+    for (let i = 0; i < total; i++) {
+      if (g !== geracao) return;
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      await desenhar(estado.slides[i], i, total, c);
+      if (g !== geracao || !minis[i]) return;
+      const m = minis[i].getContext("2d"); m.clearRect(0, 0, 216, 270); m.drawImage(c, 0, 0, 216, 270);
+    }
+  }
+
+  function preencherEditor() {
+    const s = atual();
+    $("titulo-editor").textContent = `Slide ${estado.atual + 1} de ${estado.slides.length}`;
+    $("contador-nav").textContent = `Slide ${estado.atual + 1} de ${estado.slides.length}`;
+    $("f-tipo").value = s.tipo;
+    $("f-kicker").value = s.kicker || "";
+    $("f-titulo").value = s.titulo || "";
+    $("f-texto").value = s.texto || "";
+    document.querySelector('[data-campo="kicker"]').classList.toggle("oculto", s.tipo === "final");
+    document.querySelector('[data-campo="texto"]').classList.toggle("oculto", s.tipo === "capa");
+    $("titulo-foto").textContent = s.tipo === "final" ? "Foto de fundo (opcional, fica bem suave)" : s.tipo === "texto" ? "Foto (este modelo não usa foto)" : "Foto";
+    $("bloco-foto").classList.toggle("oculto", s.tipo === "texto");
+    $("ajustes").classList.toggle("oculto", !s.foto);
+    $("f-zoom").value = s.zoom; $("f-px").value = s.px; $("f-py").value = s.py;
+    document.querySelectorAll("#galeria button").forEach(b => b.classList.toggle("sel", b.dataset.src === s.foto));
+    $("subir").disabled = estado.atual === 0;
+    $("descer").disabled = estado.atual === estado.slides.length - 1;
+    $("apagar").disabled = estado.slides.length === 1;
+  }
+
+  function trocarSlide() {
+    tira.querySelectorAll(".mini").forEach((m, i) => m.classList.toggle("ativo", i === estado.atual));
+    preencherEditor(); agendar(); salvar();
+  }
+  function estruturaMudou() { montarTira(); preencherEditor(); agendar(); salvar(); }
+
+  function adicionar(tipo) {
+    const base = { capa:{ titulo:"Título da *capa*" }, texto:{ titulo:"Título do *slide*", texto:"Escreva aqui o texto do slide." },
+      foto:{ titulo:"Título da *foto*", texto:"Uma frase curta sobre a foto." }, final:{ titulo:"Bora fazer essa *festa*?", texto:"Peça seu orçamento pelo WhatsApp" } }[tipo];
+    estado.slides.splice(estado.atual + 1, 0, novoSlide(tipo, base));
+    estado.atual++; estruturaMudou();
+    toast("Slide adicionado");
+  }
+
+  // campos do slide
+  const ligar = (id, campo, num) => $(id).addEventListener("input", e => {
+    atual()[campo] = num ? Number(e.target.value) : e.target.value; agendar(); salvar();
+  });
+  ligar("f-kicker", "kicker"); ligar("f-titulo", "titulo"); ligar("f-texto", "texto");
+  ligar("f-zoom", "zoom", true); ligar("f-px", "px", true); ligar("f-py", "py", true);
+  $("f-tipo").addEventListener("change", e => { atual().tipo = e.target.value; estruturaMudou(); });
+
+  $("subir").onclick = () => { const i = estado.atual; if (i < 1) return; [estado.slides[i - 1], estado.slides[i]] = [estado.slides[i], estado.slides[i - 1]]; estado.atual--; estruturaMudou(); };
+  $("descer").onclick = () => { const i = estado.atual; if (i >= estado.slides.length - 1) return; [estado.slides[i + 1], estado.slides[i]] = [estado.slides[i], estado.slides[i + 1]]; estado.atual++; estruturaMudou(); };
+  $("duplicar").onclick = () => { estado.slides.splice(estado.atual + 1, 0, JSON.parse(JSON.stringify(atual()))); estado.atual++; estruturaMudou(); toast("Slide duplicado"); };
+  $("apagar").onclick = () => { if (estado.slides.length < 2) return; if (!confirm("Apagar este slide?")) return; estado.slides.splice(estado.atual, 1); estado.atual = Math.max(0, estado.atual - 1); estruturaMudou(); };
+  $("ant").onclick = () => { if (estado.atual > 0) { estado.atual--; trocarSlide(); } };
+  $("prox").onclick = () => { if (estado.atual < estado.slides.length - 1) { estado.atual++; trocarSlide(); } };
+
+  // fotos
+  const galeria = $("galeria");
+  FOTOS.forEach(src => {
+    const b = document.createElement("button"); b.dataset.src = src; b.type = "button";
+    b.innerHTML = `<img src="${src}" alt="" loading="lazy">`;
+    b.onclick = () => { Object.assign(atual(), { foto:src, zoom:100, px:50, py:50 }); preencherEditor(); agendar(); salvar(); };
+    galeria.appendChild(b);
+  });
+  $("sem-foto").onclick = () => { atual().foto = ""; preencherEditor(); agendar(); salvar(); };
+  $("f-upload").addEventListener("change", async e => {
+    const arq = e.target.files[0]; e.target.value = "";
+    if (!arq) return;
+    try {
+      const url = URL.createObjectURL(arq);
+      const img = await carregar(url);
+      if (!img) throw new Error("imagem inválida");
+      const lim = 1800, esc = Math.min(1, lim / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * esc); c.height = Math.round(img.height * esc);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const dados = c.toDataURL("image/jpeg", 0.88);
+      cache.delete(url); URL.revokeObjectURL(url);
+      Object.assign(atual(), { foto:dados, zoom:100, px:50, py:50 });
+      preencherEditor(); agendar(); salvar(); toast("Foto adicionada");
+    } catch (_) { toast("Não consegui abrir essa imagem. Tenta outra?"); }
+  });
+
+  // configurações e legenda
+  const cfg = estado.config;
+  [["c-insta","insta"],["c-whats","whats"],["c-regiao","regiao"]].forEach(([id, k]) => {
+    $(id).value = cfg[k] || "";
+    $(id).addEventListener("input", e => { cfg[k] = e.target.value; agendar(); salvar(); });
+  });
+  $("c-contador").checked = !!cfg.contador;
+  $("c-contador").addEventListener("change", e => { cfg.contador = e.target.checked; agendar(); salvar(); });
+  $("f-legenda").value = estado.legenda || "";
+  $("f-legenda").addEventListener("input", e => { estado.legenda = e.target.value; salvar(); });
+  $("copiar-legenda").onclick = async () => {
+    try { await navigator.clipboard.writeText($("f-legenda").value); }
+    catch (_) { $("f-legenda").select(); document.execCommand("copy"); }
+    toast("Legenda copiada");
+  };
+
+  $("btn-exemplo").onclick = () => {
+    if (!confirm("Apagar o carrossel atual e voltar para o exemplo?")) return;
+    clearTimeout(tSalvar); localStorage.removeItem(CHAVE); location.reload();
+  };
+
+  // ---------- exportar ----------
+  const nomeArq = i => `bigodon-carrossel-${String(i + 1).padStart(2, "0")}.png`;
+  async function gerarPNGs() {
+    const total = estado.slides.length, out = [];
+    for (let i = 0; i < total; i++) {
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      await desenhar(estado.slides[i], i, total, c);
+      out.push(await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("toBlob falhou")), "image/png")));
+    }
+    return out;
+  }
+  function baixar(blob, nome) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  async function ocupado(btn, fn) {
+    const txt = btn.innerHTML; btn.disabled = true; btn.textContent = "Gerando imagens…";
+    try { await fn(); } catch (e) { console.error(e); toast("Deu erro ao gerar as imagens. Tenta de novo?"); }
+    finally { btn.disabled = false; btn.innerHTML = txt; }
+  }
+
+  $("btn-baixar").onclick = e => ocupado(e.currentTarget, async () => {
+    const pngs = await gerarPNGs();
+    if (window.JSZip) {
+      const zip = new JSZip();
+      pngs.forEach((b, i) => zip.file(nomeArq(i), b));
+      baixar(await zip.generateAsync({ type:"blob" }), "bigodon-carrossel.zip");
+      toast(`${pngs.length} imagens baixadas (arquivo .zip)`);
+    } else {
+      for (let i = 0; i < pngs.length; i++) { baixar(pngs[i], nomeArq(i)); await new Promise(r => setTimeout(r, 400)); }
+      toast(`${pngs.length} imagens baixadas`);
+    }
+  });
+
+  $("btn-baixar-um").onclick = e => ocupado(e.currentTarget, async () => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    await desenhar(atual(), estado.atual, estado.slides.length, c);
+    baixar(await new Promise(r => c.toBlob(r, "image/png")), nomeArq(estado.atual));
+    toast("Slide baixado");
+  });
+
+  // no celular: compartilhar direto (salvar na galeria / abrir no Instagram)
+  const podeCompartilhar = !!(navigator.canShare && navigator.canShare({ files:[new File([new Blob(["x"], { type:"image/png" })], "t.png", { type:"image/png" })] }));
+  if (podeCompartilhar) $("btn-compartilhar").classList.remove("oculto");
+  $("btn-compartilhar").onclick = e => ocupado(e.currentTarget, async () => {
+    const pngs = await gerarPNGs();
+    const files = pngs.map((b, i) => new File([b], nomeArq(i), { type:"image/png" }));
+    try { await navigator.share({ files, title:"Carrossel Bigodón" }); }
+    catch (err) { if (err.name !== "AbortError") throw err; }
+  });
+
+  // ---------- início ----------
+  async function iniciar() {
+    montarTira(); preencherEditor();
+    try {
+      await Promise.race([
+        Promise.all(["900 100px Montserrat","800 50px Montserrat","700 30px Montserrat","600 30px Montserrat","500 40px Montserrat","400 60px Yellowtail"].map(f => document.fonts.load(f))),
+        new Promise(r => setTimeout(r, 4000))
+      ]);
+    } catch (_) {}
+    await renderizar();
+
+    // modo de verificação técnica: ?verificar=1 gera os PNGs e mostra na tela
+    if (new URLSearchParams(location.search).has("verificar")) {
+      const v = $("verificacao"); v.style.display = "flex";
+      try {
+        const pngs = await gerarPNGs();
+        for (const b of pngs) { const im = new Image(); im.src = URL.createObjectURL(b); v.appendChild(im); }
+        document.title = "VERIFICADO " + pngs.length + " " + pngs.map(b => Math.round(b.size / 1024) + "KB").join(",");
+      } catch (e) { v.textContent = "ERRO: " + e.message; document.title = "ERRO " + e.message; }
+    }
+  }
+  iniciar();
+})();
+</script>
+</body>
+</html>
