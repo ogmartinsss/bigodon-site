@@ -180,6 +180,7 @@
   .campo .rotulo{font-size:14px;font-weight:700}
   .horario{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
   .horario span{color:var(--suave);font-size:14px;font-weight:600}
+  .horario select{min-height:52px;cursor:pointer}
   .full{grid-column:1/-1}
   fieldset{border:0;display:grid;gap:10px}
   legend{font-size:14px;font-weight:700;margin-bottom:10px}
@@ -490,9 +491,9 @@
           <div class="campo" role="group" aria-labelledby="rotulo-horario">
             <span class="rotulo" id="rotulo-horario">Horário</span>
             <div class="horario">
-              <input type="time" name="inicio" aria-label="Horário de início">
+              <select name="inicio" class="hora" aria-label="Horário de início"><option value="">Início</option></select>
               <span>às</span>
-              <input type="time" name="fim" aria-label="Horário de término">
+              <select name="fim" class="hora" aria-label="Horário de término"><option value="">Término</option></select>
             </div>
           </div>
           <fieldset class="full">
@@ -573,8 +574,24 @@
   document.getElementById("campo-data").min =
     new Date(hoje.getTime() - hoje.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-  // Clicar em qualquer ponto do campo abre o calendário / relógio
-  document.querySelectorAll('input[type="date"], input[type="time"]').forEach(inp => {
+  // Horário: só de 15 em 15 minutos, separado por período do dia
+  const periodos = [["Manhã", 6, 11], ["Tarde", 12, 17], ["Noite", 18, 23], ["Madrugada", 0, 5]];
+  document.querySelectorAll("select.hora").forEach(sel => {
+    periodos.forEach(([nome, de, ate]) => {
+      const grupo = document.createElement("optgroup");
+      grupo.label = nome;
+      for (let h = de; h <= ate; h++) {
+        for (const m of [0, 15, 30, 45]) {
+          const t = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+          grupo.appendChild(new Option(t, t));
+        }
+      }
+      sel.appendChild(grupo);
+    });
+  });
+
+  // Clicar em qualquer ponto do campo abre o calendário
+  document.querySelectorAll('input[type="date"]').forEach(inp => {
     inp.addEventListener("click", () => { try { inp.showPicker(); } catch (_) {} });
   });
 
