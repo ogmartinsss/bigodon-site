@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bigodón · demonstração do carrossel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    background:#fff;
+    font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:#111;
+    display:flex;
+    min-height:100vh;
+    padding:32px 16px;
+  }
+  .card{
+    margin:auto;
+    width:min(420px,100%);
+    background:#fff;
+    border-radius:18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06);
+    overflow:hidden;
+  }
+  .topo{display:flex;align-items:center;gap:10px;padding:12px 14px}
+  .avatar{
+    width:38px;height:38px;border-radius:50%;padding:2px;
+    background:linear-gradient(135deg,#F3DFA4,#DCC07E 45%,#B8963E);
+    flex:none;
+  }
+  .avatar span{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid #fff;background:#0B0B0B}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.25)}
+  .nome{font-weight:700;font-size:14px;line-height:1.2}
+  .local{font-size:12px;color:#737373}
+  .mais{margin-left:auto;font-weight:700;letter-spacing:1px;color:#262626;font-size:18px;line-height:1}
+
+  .midia{position:relative;aspect-ratio:4/5;background:#f2f2f2;overflow:hidden;user-select:none}
+  .trilho{display:flex;height:100%;transition:transform .35s ease}
+  .trilho img{width:100%;height:100%;flex:none;object-fit:cover;display:block;-webkit-user-drag:none}
+  .contador{
+    position:absolute;top:12px;right:12px;
+    background:rgba(18,18,18,.72);color:#fff;
+    font-size:12px;font-weight:600;padding:4px 9px;border-radius:12px;
+  }
+  .seta{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,255,255,.88);color:#262626;font-size:16px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 1px 4px rgba(0,0,0,.2);
+  }
+  .seta[hidden]{display:none}
+  .ant{left:10px}.prox{right:10px}
+
+  .acoes{display:flex;align-items:center;gap:14px;padding:10px 14px 4px}
+  .acoes svg{width:24px;height:24px;stroke:#262626;fill:none;stroke-width:1.8}
+  .pontos{display:flex;gap:4px;justify-content:center;flex:1;margin-right:62px}
+  .pontos i{width:6px;height:6px;border-radius:50%;background:#c7c7c7;display:block}
+  .pontos i.on{background:#B8963E}
+  .salvar{margin-left:auto}
+
+  .texto{padding:4px 14px 16px;font-size:14px;line-height:1.45}
+  .curtidas{font-weight:700;margin-bottom:4px}
+  .legenda b{font-weight:700}
+  .legenda .resto{display:none}
+  .legenda.aberta .resto{display:inline}
+  .vermais{color:#737373;cursor:pointer;background:none;border:0;font:inherit}
+  .legenda.aberta .vermais{display:none}
+  .vermenos{display:none;color:#737373;cursor:pointer;background:none;border:0;font:inherit;margin-left:4px}
+  .legenda.aberta .vermenos{display:inline}
+  .tags{color:#00376b}
+  .quando{margin-top:6px;font-size:11px;color:#8e8e8e;letter-spacing:.3px;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<article class="card">
+  <header class="topo">
+    <div class="avatar"><span><img src="avatar-perfil.png" alt="Bigodón"></span></div>
+    <div>
+      <div class="nome">bigodonjf</div>
+      <div class="local">Juiz de Fora, MG</div>
+    </div>
+    <div class="mais">···</div>
+  </header>
+
+  <div class="midia" id="midia">
+    <div class="trilho" id="trilho"></div>
+    <span class="contador" id="contador">1/8</span>
+    <button class="seta ant" id="ant" aria-label="Anterior" hidden>‹</button>
+    <button class="seta prox" id="prox" aria-label="Próximo">›</button>
+  </div>
+
+  <div class="acoes">
+    <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.6 8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.4 3.5 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.2A8.5 8.5 0 1 1 20.5 11.5z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M21.5 3.5 10 13M21.5 3.5l-7 17-4.5-7.5-7.5-4.5z"/></svg>
+    <div class="pontos" id="pontos"></div>
+    <svg class="salvar" viewBox="0 0 24 24" style="margin-left:0"><path d="M19 21l-7-5-7 5V3.5h14z"/></svg>
+  </div>
+
+  <div class="texto">
+    <p class="legenda" id="legenda">
+      <b>bigodonjf</b> Do petisco ao chopp, o Bigodón leva tudo pra sua festa 🔥
+      <button class="vermais" id="vermais">… mais</button>
+      <span class="resto"><br><br>Torresmo crocante, fogo de chão, porções, buffet, mesa de frios, caldos, drinks e chopp. Você monta do seu jeito: só o petisco ou a festa completa.<br><br>Arrasta pro lado e confere tudo que a gente faz 👉<br><br>O Bigodón cuida da comida e da bebida pra você curtir a festa. Atendemos todo Minas Gerais e Rio de Janeiro, saindo de Juiz de Fora.<br>Peça seu orçamento no WhatsApp: (32) 99907-5963 📲<br><br><span class="tags">#bigodon #torresmo #fogodechao #churrasco #buffet #buffetdeeventos #festa #confraternizacao #aniversario #casamento #chopp #juizdefora #jf #minasgerais #riodejaneiro</span> <button class="vermenos" id="vermenos">menos</button></span>
+    </p>
+    <div class="quando">Agora mesmo</div>
+  </div>
+</article>
+
+<script>
+  const PASTA = "slides";
+  const TOTAL = 8;
+  const trilho = document.getElementById("trilho");
+  const pontos = document.getElementById("pontos");
+  const contador = document.getElementById("contador");
+  const ant = document.getElementById("ant");
+  const prox = document.getElementById("prox");
+  let atual = 0;
+
+  for (let i = 1; i <= TOTAL; i++) {
+    const img = document.createElement("img");
+    img.src = `${PASTA}/slide-${String(i).padStart(2, "0")}.png`;
+    img.alt = `Slide ${i}`;
+    trilho.appendChild(img);
+    pontos.appendChild(document.createElement("i"));
+  }
+
+  function ir(n) {
+    atual = Math.max(0, Math.min(TOTAL - 1, n));
+    trilho.style.transform = `translateX(-${atual * 100}%)`;
+    contador.textContent = `${atual + 1}/${TOTAL}`;
+    ant.hidden = atual === 0;
+    prox.hidden = atual === TOTAL - 1;
+    [...pontos.children].forEach((p, i) => p.classList.toggle("on", i === atual));
+  }
+
+  ant.onclick = () => ir(atual - 1);
+  prox.onclick = () => ir(atual + 1);
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") ir(atual + 1);
+    if (e.key === "ArrowLeft") ir(atual - 1);
+  });
+
+  // arrastar com o dedo (celular) ou com o mouse
+  let x0 = null;
+  const midia = document.getElementById("midia");
+  midia.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  midia.addEventListener("pointerup", e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 40) ir(atual + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  document.getElementById("vermais").onclick = () =>
+    document.getElementById("legenda").classList.add("aberta");
+  document.getElementById("vermenos").onclick = () =>
+    document.getElementById("legenda").classList.remove("aberta");
+
+  ir(0);
+</script>
+</body>
+</html>
