@@ -2,16 +2,27 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <title>Bigodón — Torresmo, fogo de chão e buffet para eventos em Minas Gerais e Rio de Janeiro</title>
 <meta name="description" content="Bigodón: torresmo, churrasco de fogo de chão, porções, buffet, mesa de frios, caldos, drinks e chopp para eventos. Base em Juiz de Fora, atendendo todo Minas Gerais e todo o Rio de Janeiro. Peça seu orçamento no WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Bigodón · O melhor na sua festa">
+<meta property="og:description" content="Torresmo, fogo de chão, buffet, drinks e chopp para eventos em todo Minas Gerais e Rio de Janeiro. Peça seu orçamento no WhatsApp.">
+<meta property="og:image" content="https://ogmartinsss.github.io/bigodon-site/img/og-bigodon.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0B0B">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Yellowtail&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Yellowtail&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Yellowtail&display=swap" rel="stylesheet"></noscript>
 <style>
   :root{
     --preto:#0B0B0B; --grafite:#141414; --card:#1A1A1A; --linha:#2A2A2A;
@@ -20,8 +31,15 @@
     --raio:18px; --max:1180px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:Montserrat,system-ui,sans-serif;background:var(--preto);color:var(--texto);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  html{scroll-behavior:smooth;touch-action:pan-x pan-y}
+  /* sem seleção/cópia de texto e sem zoom por toque duplo; campos do formulário continuam editáveis */
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  a,button,label,select{touch-action:manipulation}
+  img{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
+  input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+  /* fonte de reserva com as medidas da Montserrat: o texto não muda de tamanho quando a fonte chega */
+  @font-face{font-family:"Montserrat Reserva";src:local("Arial"),local("Helvetica"),local("Roboto");ascent-override:84.95%;descent-override:22.03%;line-gap-override:0%;size-adjust:113.39%}
+  body{font-family:Montserrat,"Montserrat Reserva",system-ui,sans-serif;background:var(--preto);color:var(--texto);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
   img{max-width:100%;display:block}
   a{color:inherit;text-decoration:none}
   .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
@@ -72,7 +90,7 @@
   .faixa{background:var(--ouro);color:var(--preto);overflow:hidden;white-space:nowrap;padding:16px 0;font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.04em}
   .faixa-track{display:inline-flex;gap:44px;animation:rolar 36s linear infinite;padding-left:44px}
   .faixa-track span{display:inline-flex;align-items:center;gap:44px}
-  .faixa-track span::after{content:"";width:34px;height:10px;background:url(img/bigode.png) center/contain no-repeat;filter:brightness(0)}
+  .faixa-track span::after{content:"";width:34px;height:10px;background:url(img/bigode.webp) center/contain no-repeat;filter:brightness(0)}
   @keyframes rolar{to{transform:translateX(-50%)}}
 
   /* seções */
@@ -203,10 +221,10 @@
   .foot{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px;align-items:start}
   .foot img{height:70px;width:auto;margin-bottom:16px}
   .foot p,.foot a{color:var(--suave);font-size:14px}
-  .foot h4{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ouro);margin-bottom:14px}
+  .foot h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ouro);margin-bottom:14px}
   .foot ul{list-style:none;display:grid;gap:8px}
   .foot a:hover{color:var(--ouro)}
-  .copy{border-top:1px solid var(--linha);margin-top:40px;padding-top:24px;font-size:13px;color:#77715f;text-align:center}
+  .copy{border-top:1px solid var(--linha);margin-top:40px;padding-top:24px;font-size:13px;color:#9b947f;text-align:center}
 
   .zap-flutuante{position:fixed;right:22px;bottom:22px;z-index:60;width:62px;height:62px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:transform .2s}
   .zap-flutuante:hover{transform:scale(1.08)}
@@ -242,6 +260,8 @@
     form{grid-template-columns:1fr}
     .quando-grid{grid-template-columns:1fr 1fr}
     .quando-grid > label{grid-column:1/-1}
+    .foot ul{gap:0}
+    .foot a,a.toque{display:inline-block;padding:11px 0}
     .form-box{padding:26px 20px}
     .pontos{grid-template-columns:1fr}
     .mosaico{grid-template-rows:170px 170px}
@@ -249,6 +269,13 @@
     .evento{grid-template-columns:84px 1fr;gap:14px;padding:16px}
     .data b{font-size:21px}
     .cidade{padding:12px 16px;font-size:15px}
+  }
+  @media (pointer:coarse){
+    .foot ul{gap:0}
+    .foot a,a.toque{display:inline-block;padding:11px 0}
+  }
+  @media (max-width:420px){
+    .quando-grid{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -258,14 +285,14 @@
 
 <header>
   <div class="wrap nav">
-    <a href="#topo" aria-label="Bigodón, início"><img src="img/logo-dourada.png" alt="Bigodón, o melhor na sua festa"></a>
+    <a href="#topo" aria-label="Bigodón, início"><img src="img/logo-dourada.webp" width="540" height="217" alt="Bigodón, o melhor na sua festa"></a>
     <ul>
       <li><a href="#servicos">O que servimos</a></li>
       <li><a href="#lucas">O Lucas</a></li>
       <li><a href="#festivais">Festivais</a></li>
       <li><a href="#onde-atendemos">Onde atendemos</a></li>
     </ul>
-    <a class="btn btn-ouro btn-sm js-zap" href="#" data-msg="Olá, Bigodón! Vim pelo site e quero um orçamento.">
+    <a class="btn btn-ouro btn-sm js-zap" aria-label="Pedir orçamento no WhatsApp" href="#" data-msg="Olá, Bigodón! Vim pelo site e quero um orçamento.">
       <svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-zap"/></svg>
       <span>Pedir orçamento</span>
     </a>
@@ -283,7 +310,7 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="etiqueta"><img src="img/bigode.png" alt=""> Buffet e festivais · MG e RJ</div>
+        <div class="etiqueta"><img src="img/bigode.webp" width="200" height="52" alt=""> Buffet e festivais · MG e RJ</div>
         <h1>Do torresmo ao chopp, o Bigodón cuida da sua <span class="script">festa</span>.</h1>
         <p class="lead">Torresmo crocante, churrasco de fogo de chão, porções, buffet, mesa de frios, caldos, drinks e chopp. Para confraternização, aniversário, casamento, show e festa de todo tamanho.</p>
         <div class="hero-ctas">
@@ -296,8 +323,8 @@
         <p class="hero-cidades">Saindo de <b>Juiz de Fora</b> para todo <b>Minas Gerais</b> e todo o <b>Rio de Janeiro</b>.</p>
       </div>
       <div class="hero-foto">
-        <div class="moldura"><img src="img/fotos/lucas-retrato.jpg" alt="Lucas, dono do Bigodón, com a camiseta da marca na frente do banner"></div>
-        <div class="mini"><img src="img/fotos/torresmo-close.jpg" alt="Torresmo crocante saindo fumaça"></div>
+        <div class="moldura"><img src="img/fotos/lucas-retrato.webp" width="900" height="936" fetchpriority="high" alt="Lucas, dono do Bigodón, com a camiseta da marca na frente do banner"></div>
+        <div class="mini"><img src="img/fotos/torresmo-close.webp" alt="Torresmo crocante saindo fumaça"></div>
         <div class="selo">O melhor<br>na sua festa<small>com o Lucas no comando</small></div>
       </div>
     </div>
@@ -321,37 +348,37 @@
       </div>
       <div class="servicos">
         <a class="serv js-zap" href="#" data-msg="Olá, Bigodón! Quero orçamento de torresmo para o meu evento.">
-          <img src="img/fotos/torresmo-close.jpg" alt="Torresmo crocante" loading="lazy">
+          <img src="img/fotos/torresmo-close.webp" alt="Torresmo crocante" loading="lazy">
           <span class="tag">Carro-chefe</span>
           <h3>Torresmo</h3><p>Crocante, sequinho e servido quente. A marca registrada do Bigodón.</p><span class="orcar">Orçar</span>
         </a>
         <a class="serv js-zap" href="#" data-msg="Olá, Bigodón! Quero orçamento de churrasco de fogo de chão.">
-          <img src="img/fotos/demo-fogo-de-chao.jpg" alt="Costela assando no fogo de chão" loading="lazy">
+          <img src="img/fotos/demo-fogo-de-chao.webp" alt="Costela assando no fogo de chão" loading="lazy">
           <span class="tag">Fogo de chão</span>
           <h3>Churrasco de fogo de chão</h3><p>Costela e cortes assados devagar na brasa, do jeito tradicional.</p><span class="orcar">Orçar</span>
         </a>
         <a class="serv js-zap" href="#" data-msg="Olá, Bigodón! Quero orçamento de churrasco na brasa.">
-          <img src="img/fotos/demo-picanha.jpg" alt="Picanha no espeto" loading="lazy">
+          <img src="img/fotos/demo-picanha.webp" alt="Picanha no espeto" loading="lazy">
           <h3>Churrasco na brasa</h3><p>Picanha, linguiça, pão de alho e os cortes que a sua festa pedir.</p><span class="orcar">Orçar</span>
         </a>
         <a class="serv js-zap" href="#" data-msg="Olá, Bigodón! Quero orçamento de porções e petiscos.">
-          <img src="img/fotos/camarao.jpg" alt="Camarão empanado nas caixinhas do Bigodón" loading="lazy">
+          <img src="img/fotos/camarao.webp" alt="Camarão empanado nas caixinhas do Bigodón" loading="lazy">
           <h3>Porções e petiscos</h3><p>Camarão empanado, mandioca, linguiça e torresmo na caixinha do Bigodón.</p><span class="orcar">Orçar</span>
         </a>
         <a class="serv js-zap" href="#" data-msg="Olá, Bigodón! Quero orçamento de buffet para o meu evento.">
-          <img src="img/fotos/buffet.jpg" alt="Buffet com rechauds, carne acebolada e coxinhas" loading="lazy">
+          <img src="img/fotos/buffet.webp" alt="Buffet com rechauds, carne acebolada e coxinhas" loading="lazy">
           <h3>Buffet para eventos</h3><p>Rechauds, carnes, salgados e acompanhamentos para servir todo mundo.</p><span class="orcar">Orçar</span>
         </a>
         <a class="serv js-zap" href="#" data-msg="Olá, Bigodón! Quero orçamento de mesa de frios e finger food.">
-          <img src="img/fotos/finger-food.jpg" alt="Mesa de frios com finger foods" loading="lazy">
+          <img src="img/fotos/finger-food.webp" alt="Mesa de frios com finger foods" loading="lazy">
           <h3>Mesa de frios e finger food</h3><p>Tábuas, frios e canapés para receber com capricho.</p><span class="orcar">Orçar</span>
         </a>
         <a class="serv js-zap" href="#" data-msg="Olá, Bigodón! Quero orçamento de caldos para o meu evento.">
-          <img src="img/fotos/demo-caldo.jpg" alt="Panela de caldo" loading="lazy">
+          <img src="img/fotos/demo-caldo.webp" alt="Panela de caldo" loading="lazy">
           <h3>Caldos</h3><p>Caldo quentinho para a noite render mais.</p><span class="orcar">Orçar</span>
         </a>
         <a class="serv js-zap" href="#" data-msg="Olá, Bigodón! Quero orçamento de drinks e chopp para o meu evento.">
-          <img src="img/fotos/demo-drinks.jpg" alt="Caipirinha com limões" loading="lazy">
+          <img src="img/fotos/demo-drinks.webp" alt="Caipirinha com limões" loading="lazy">
           <span class="tag">Bar completo</span>
           <h3>Drinks e chopp</h3><p>Bar de drinks com frutas frescas e chopp gelado para a festa.</p><span class="orcar">Orçar</span>
         </a>
@@ -367,8 +394,8 @@
   <section class="lucas" id="lucas">
     <div class="wrap lucas-grid">
       <div class="lucas-fotos">
-        <figure class="f1"><img src="img/fotos/lucas-festival.jpg" alt="Lucas cozinhando num festival ao ar livre" loading="lazy"><figcaption>Festival ao ar livre</figcaption></figure>
-        <figure class="f2"><img src="img/fotos/lucas-hero.jpg" alt="Lucas com porções de torresmo e camarão nas caixinhas do Bigodón" loading="lazy"><figcaption>Porções do Bigodón</figcaption></figure>
+        <figure class="f1"><img src="img/fotos/lucas-festival.webp" alt="Lucas cozinhando num festival ao ar livre" loading="lazy"><figcaption>Festival ao ar livre</figcaption></figure>
+        <figure class="f2"><img src="img/fotos/lucas-hero.webp" alt="Lucas com porções de torresmo e camarão nas caixinhas do Bigodón" loading="lazy"><figcaption>Porções do Bigodón</figcaption></figure>
       </div>
       <div>
         <span class="script" style="font-size:30px">quem está por trás</span>
@@ -377,7 +404,7 @@
         <p>Quando você fecha com o Bigodón, sabe com quem está falando e quem vai estar lá no dia.</p>
         <div class="assinatura">
           <span class="script">Lucas</span>
-          <div><small>Dono e rosto do Bigodón</small><a href="https://www.instagram.com/lucasbigodon_/" target="_blank" rel="noopener">@lucasbigodon_</a></div>
+          <div><small>Dono e rosto do Bigodón</small><a class="toque" href="https://www.instagram.com/lucasbigodon_/" target="_blank" rel="noopener">@lucasbigodon_</a></div>
         </div>
         <a class="btn btn-ouro js-zap" href="#" data-msg="Olá, Lucas! Vim pelo site do Bigodón e quero conversar sobre o meu evento.">
           <svg viewBox="0 0 24 24" fill="currentColor"><use href="#i-zap"/></svg>
@@ -402,9 +429,9 @@
         <a class="btn btn-ouro js-zap" href="#" data-msg="Olá, Bigodón! Quero torresmo na minha festa. Como funciona?">Quero torresmo na minha festa</a>
       </div>
       <div class="mosaico">
-        <figure><img src="img/fotos/torresmo-barriga.jpg" alt="Torresmo de barriga" loading="lazy"></figure>
-        <figure><img src="img/fotos/torresmo-fritando.jpg" alt="Torresmo fritando" loading="lazy"></figure>
-        <figure><img src="img/fotos/porcao.jpg" alt="Porção de torresmo com mandioca e linguiça na caixinha do Bigodón" loading="lazy"></figure>
+        <figure><img src="img/fotos/torresmo-barriga.webp" alt="Torresmo de barriga" loading="lazy"></figure>
+        <figure><img src="img/fotos/torresmo-fritando.webp" alt="Torresmo fritando" loading="lazy"></figure>
+        <figure><img src="img/fotos/porcao.webp" alt="Porção de torresmo com mandioca e linguiça na caixinha do Bigodón" loading="lazy"></figure>
       </div>
     </div>
   </section>
@@ -418,7 +445,7 @@
         <p>Vem provar antes de fechar o seu evento.</p>
       </div>
       <div class="fest-grid">
-        <div class="fest-foto"><img src="img/fotos/demo-brasa.jpg" alt="Carnes e linguiças na brasa com fogo de lenha" loading="lazy"><span>Na brasa, do jeito tradicional</span></div>
+        <div class="fest-foto"><img src="img/fotos/demo-brasa.webp" alt="Carnes e linguiças na brasa com fogo de lenha" loading="lazy"><span>Na brasa, do jeito tradicional</span></div>
         <div class="agenda">
           <div class="evento ativo">
             <div class="data"><b>18–20</b><span>dezembro</span></div>
@@ -432,7 +459,7 @@
             <div class="data"><b>Já</b><span>passamos</span></div>
             <div><h3>Festival em Miracema</h3><p>Miracema (MG), com churrasco de fogo de chão</p></div>
           </div>
-          <p class="rodape">A agenda completa sai primeiro no Instagram: <a href="https://www.instagram.com/bigodonjf/" target="_blank" rel="noopener">@bigodonjf</a></p>
+          <p class="rodape">A agenda completa sai primeiro no Instagram: <a class="toque" href="https://www.instagram.com/bigodonjf/" target="_blank" rel="noopener">@bigodonjf</a></p>
         </div>
       </div>
     </div>
@@ -451,7 +478,7 @@
         <div class="cidade"><svg><use href="#i-pin"/></svg>Minas Gerais <small>todo o estado</small></div>
         <div class="cidade"><svg><use href="#i-pin"/></svg>Rio de Janeiro <small>todo o estado</small></div>
       </div>
-      <p class="cidades-cta">Quer confirmar se atendemos a sua cidade? <a class="js-zap" href="#" data-msg="Olá, Bigodón! Vocês atendem na minha cidade?">Chama no WhatsApp</a>.</p>
+      <p class="cidades-cta">Quer confirmar se atendemos a sua cidade? <a class="js-zap toque" href="#" data-msg="Olá, Bigodón! Vocês atendem na minha cidade?">Chama no WhatsApp</a>.</p>
     </div>
   </section>
 
@@ -549,11 +576,11 @@
   <div class="wrap">
     <div class="foot">
       <div>
-        <img src="img/logo-dourada.png" alt="Bigodón">
+        <img src="img/logo-dourada.webp" width="540" height="217" alt="Bigodón">
         <p>Torresmo, churrasco de fogo de chão e buffet para eventos. Base em Juiz de Fora, atendendo todo Minas Gerais e todo o Rio de Janeiro.</p>
       </div>
       <div>
-        <h4>Fale com a gente</h4>
+        <h3>Fale com a gente</h3>
         <ul>
           <li><a class="js-zap" href="#" data-msg="Olá, Bigodón!">WhatsApp: (32) 99907-5963</a></li>
           <li><a href="https://www.instagram.com/bigodonjf/" target="_blank" rel="noopener">Instagram: @bigodonjf</a></li>
@@ -561,7 +588,7 @@
         </ul>
       </div>
       <div>
-        <h4>Navegue</h4>
+        <h3>Navegue</h3>
         <ul>
           <li><a href="#servicos">O que servimos</a></li>
           <li><a href="#lucas">O Lucas</a></li>
@@ -580,6 +607,20 @@
 </a>
 
 <script>
+  // Sem zoom (pinça no iPhone, Ctrl + roda do mouse e Ctrl +/-/0) e sem copiar texto
+  (() => {
+    const campo = e => e.target.closest && e.target.closest("input, textarea");
+    ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+    document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    document.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) e.preventDefault();
+    });
+    ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach(t =>
+      document.addEventListener(t, e => { if (!campo(e)) e.preventDefault(); })
+    );
+  })();
+
   // WhatsApp do Bigodón para orçamentos.
   const WHATSAPP = "5532999075963";
   const linkZap = msg => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
