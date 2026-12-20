@@ -163,6 +163,10 @@
   document.getElementById("vermenos").onclick = () =>
     document.getElementById("legenda").classList.remove("aberta");
 
+  // dificulta salvar as imagens (clique direito e arrastar)
+  midia.addEventListener("contextmenu", e => e.preventDefault());
+  midia.addEventListener("dragstart", e => e.preventDefault());
+
   ir(0);
 </script>
 </body>
